@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little World 💕 — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #E8637A;
+    --blush: #F4B8C3;
+    --petal: #FDE8ED;
+    --deep: #8B2252;
+    --cream: #FFF8F0;
+    --gold: #C9845A;
+    --text: #3A1F2E;
+    --muted: #9B7080;
+    --card: rgba(255,255,255,0.78);
+    --shadow: rgba(139,34,82,0.14);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    color: var(--text);
+  }
+
+  /* BG */
+  .bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 10%, rgba(244,184,195,0.55) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 50% at 90% 90%, rgba(232,99,122,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 70% at 50% 50%, rgba(253,232,237,0.7) 0%, transparent 70%);
+  }
+  .heart-float {
+    position: fixed; pointer-events: none;
+    animation: floatUp linear infinite; opacity: 0;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) rotate(-10deg); opacity:0; }
+    8%   { opacity:.3; }
+    92%  { opacity:.12; }
+    100% { transform: translateY(-5vh) rotate(10deg); opacity:0; }
+  }
+
+  /* CARD */
+  .login-wrap {
+    position: relative; z-index: 10;
+    width: 100%; max-width: 440px;
+    margin: 1rem;
+  }
+
+  .brand {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+  .brand-heart {
+    font-size: 2.6rem;
+    display: inline-block;
+    animation: hb 1.6s ease-in-out infinite;
+  }
+  @keyframes hb {
+    0%,100% { transform:scale(1); }
+    14%     { transform:scale(1.2); }
+    28%     { transform:scale(1); }
+    42%     { transform:scale(1.12); }
+  }
+  .brand h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 3rem;
+    color: var(--rose);
+    text-shadow: 0 2px 20px rgba(232,99,122,0.3);
+    line-height: 1.1;
+  }
+  .brand p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 0.25rem;
+    letter-spacing: 0.1em;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(232,99,122,0.18);
+    border-radius: 24px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 8px 40px var(--shadow);
+    overflow: hidden;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(232,99,122,0.12);
+  }
+  .tab-btn {
+    flex: 1; padding: 1rem;
+    background: none; border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600;
+    color: var(--muted); cursor: pointer;
+    transition: all 0.25s;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab-btn.active { color: var(--rose); border-bottom-color: var(--rose); }
+
+  .form-body { padding: 1.75rem 2rem 2rem; }
+
+  /* ROLE SELECTOR */
+  .role-label {
+    font-size: 0.75rem; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 0.6rem;
+    display: block;
+  }
+  .role-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.6rem; margin-bottom: 1.25rem;
+  }
+  .role-card {
+    border: 1.5px solid rgba(232,99,122,0.2);
+    border-radius: 14px; padding: 0.85rem 0.5rem;
+    text-align: center; cursor: pointer;
+    transition: all 0.25s;
+    background: rgba(255,255,255,0.5);
+    position: relative;
+  }
+  .role-card:hover { border-color: var(--rose); background: rgba(253,232,237,0.5); }
+  .role-card.selected.him { border-color: #3A7BD5; background: rgba(58,123,213,0.08); box-shadow: 0 0 0 3px rgba(58,123,213,0.15); }
+  .role-card.selected.her { border-color: var(--rose); background: rgba(232,99,122,0.08); box-shadow: 0 0 0 3px rgba(232,99,122,0.15); }
+  .role-card .emoji { font-size: 1.6rem; display: block; margin-bottom: 0.3rem; }
+  .role-card .role-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+  .role-card .role-sub  { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .role-card input[type=radio] { display: none; }
+
+  /* INPUTS */
+  .field { margin-bottom: 1rem; }
+  .field label {
+    display: block; font-size: 0.75rem; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .field input {
+    width: 100%;
+    background: rgba(255,255,255,0.7);
+    border: 1.5px solid rgba(232,99,122,0.2);
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(232,99,122,0.12); }
+  .field input::placeholder { color: rgba(155,112,128,0.55); }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: #fff; border: none; border-radius: 14px;
+    padding: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    margin-top: 0.5rem;
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,99,122,0.4); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .divider {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin: 1.25rem 0; color: var(--muted); font-size: 0.75rem;
+  }
+  .divider::before, .divider::after { content:''; flex:1; height:1px; background:rgba(232,99,122,0.15); }
+
+  /* ERROR / SUCCESS */
+  .msg-box {
+    padding: 0.7rem 1rem; border-radius: 10px;
+    font-size: 0.82rem; margin-bottom: 1rem;
+    display: none; align-items: center; gap: 0.5rem;
+  }
+  .msg-box.error   { background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.25); color: #C0392B; display: flex; }
+  .msg-box.success { background: rgba(39,174,96,0.1);  border: 1px solid rgba(39,174,96,0.25);  color: #27AE60; display: flex; }
+
+  /* SPINNER */
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* FORGOT PW */
+  .forgot-link {
+    display: block; text-align: right; font-size: 0.78rem;
+    color: var(--rose); text-decoration: none; margin-top: -0.5rem;
+    margin-bottom: 1rem; cursor: pointer;
+  }
+  .forgot-link:hover { text-decoration: underline; }
+
+  /* FIREBASE SETUP NOTICE */
+  .setup-notice {
+    background: rgba(232,185,35,0.12);
+    border: 1px solid rgba(201,132,90,0.3);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-size: 0.78rem;
+    color: var(--gold);
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+  .setup-notice strong { display: block; margin-bottom: 0.25rem; color: #9A6020; }
+
+  .footer-note {
+    text-align: center; margin-top: 1.5rem;
+    font-size: 0.75rem; color: var(--muted);
+    font-family: 'Playfair Display', serif; font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div id="bg-hearts"></div>
+
+<div class="login-wrap">
+  <div class="brand">
+    <div class="brand-heart">💕</div>
+    <h1>Our Little World</h1>
+    <p>a private space for just the two of us</p>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-signin" onclick="switchTab('signin')">💌 Sign In</button>
+      <button class="tab-btn"        id="tab-signup" onclick="switchTab('signup')">🌸 Create Account</button>
+    </div>
+
+    <!-- SIGN IN -->
+    <div class="form-body" id="form-signin">
+      <div class="setup-notice" id="setup-notice-signin">
+        <strong>⚙️ First time? Setup needed</strong>
+        Open <code>firebase-config.js</code> and paste your Firebase project credentials. See <strong>SETUP_GUIDE.md</strong> for the 5-minute walkthrough.
+      </div>
+
+      <div id="err-signin" class="msg-box"></div>
+
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="si-email" placeholder="your@email.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="si-password" placeholder="••••••••" autocomplete="current-password" onkeypress="if(event.key==='Enter') signIn()">
+      </div>
+      <span class="forgot-link" onclick="forgotPassword()">Forgot password?</span>
+      <button class="btn-primary" id="btn-signin" onclick="signIn()">
+        <span id="signin-label">💕 Enter Our World</span>
+      </button>
+    </div>
+
+    <!-- SIGN UP -->
+    <div class="form-body" id="form-signup" style="display:none;">
+      <div class="setup-notice">
+        <strong>⚙️ Firebase setup needed first</strong>
+        See <strong>SETUP_GUIDE.md</strong> to configure your free Firebase project before creating accounts.
+      </div>
+
+      <div id="err-signup" class="msg-box"></div>
+
+      <label class="role-label">Who are you? 💕</label>
+      <div class="role-row">
+        <label class="role-card him" id="role-him" onclick="selectRole('him')">
+          <input type="radio" name="role" value="him">
+          <span class="emoji">💙</span>
+          <span class="role-name">Him</span>
+          <span class="role-sub">Her partner</span>
+        </label>
+        <label class="role-card her selected" id="role-her" onclick="selectRole('her')">
+          <input type="radio" name="role" value="her" checked>
+          <span class="emoji">💗</span>
+          <span class="role-name">Her</span>
+          <span class="role-sub">His partner</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="su-name" placeholder="e.g. Rahul / Priya">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="su-email" placeholder="your@email.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="su-password" placeholder="At least 6 characters" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <input type="password" id="su-confirm" placeholder="••••••••" onkeypress="if(event.key==='Enter') signUp()">
+      </div>
+      <button class="btn-primary" id="btn-signup" onclick="signUp()">
+        <span id="signup-label">🌸 Create Our Account</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="footer-note">made with 💕 just for the two of you</div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  import { initializeApp }          from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+           sendPasswordResetEmail, onAuthStateChanged, updateProfile }
+         from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc }
+         from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ── PASTE YOUR FIREBASE CONFIG HERE ──────────────────────────────────────
+  // Get this from Firebase Console → Project Settings → Your Apps → SDK setup
+  const firebaseConfig = {
+    apiKey:            "YOUR_API_KEY",
+    authDomain:        "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId:         "YOUR_PROJECT_ID",
+    storageBucket:     "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId:             "YOUR_APP_ID"
+  };
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const isConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
+
+  let app, auth, db;
+  if (isConfigured) {
+    app  = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db   = getFirestore(app);
+
+    // Hide setup notices once configured
+    document.querySelectorAll('.setup-notice').forEach(el => el.style.display = 'none');
+
+    // If already logged in, redirect to app
+    onAuthStateChanged(auth, user => {
+      if (user) window.location.href = 'app.html';
+    });
+  } else {
+    console.warn("Firebase not configured yet. See SETUP_GUIDE.md");
+  }
+
+  // Expose to window so onclick handlers can call them
+  window._auth = () => auth;
+  window._db   = () => db;
+  window._configured = () => isConfigured;
+
+  window.doSignIn = async (email, password) => {
+    return signInWithEmailAndPassword(auth, email, password);
+  };
+  window.doSignUp = async (email, password, name, role) => {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(cred.user, { displayName: name });
+    await setDoc(doc(db, "users", cred.user.uid), {
+      name, role, email,
+      createdAt: new Date().toISOString(),
+      partnerId: null
+    });
+    return cred;
+  };
+  window.doForgot = async (email) => {
+    return sendPasswordResetEmail(auth, email);
+  };
+</script>
+
+<script>
+  // ── UI STATE ──
+  let selectedRole = 'her';
+
+  function switchTab(tab) {
+    document.getElementById('form-signin').style.display = tab === 'signin' ? 'block' : 'none';
+    document.getElementById('form-signup').style.display = tab === 'signup' ? 'block' : 'none';
+    document.getElementById('tab-signin').className = 'tab-btn' + (tab === 'signin' ? ' active' : '');
+    document.getElementById('tab-signup').className = 'tab-btn' + (tab === 'signup' ? ' active' : '');
+    clearErrors();
+  }
+
+  function selectRole(role) {
+    selectedRole = role;
+    document.getElementById('role-him').className = 'role-card him' + (role === 'him' ? ' selected' : '');
+    document.getElementById('role-her').className = 'role-card her' + (role === 'her' ? ' selected' : '');
+  }
+
+  function showError(formId, msg) {
+    const el = document.getElementById('err-' + formId);
+    el.className = 'msg-box error';
+    el.innerHTML = '⚠️ ' + msg;
+  }
+  function showSuccess(formId, msg) {
+    const el = document.getElementById('err-' + formId);
+    el.className = 'msg-box success';
+    el.innerHTML = '✅ ' + msg;
+  }
+  function clearErrors() {
+    document.querySelectorAll('.msg-box').forEach(el => { el.className = 'msg-box'; el.innerHTML = ''; });
+  }
+
+  function setLoading(btnId, labelId, loading, defaultLabel) {
+    const btn = document.getElementById(btnId);
+    const lbl = document.getElementById(labelId);
+    btn.disabled = loading;
+    lbl.innerHTML = loading ? '<div class="spinner"></div>' : defaultLabel;
+  }
+
+  async function signIn() {
+    if (!window._configured()) { showError('signin', 'Firebase is not configured yet. Please follow SETUP_GUIDE.md first.'); return; }
+    const email    = document.getElementById('si-email').value.trim();
+    const password = document.getElementById('si-password').value;
+    if (!email || !password) { showError('signin', 'Please enter your email and password.'); return; }
+    clearErrors();
+    setLoading('btn-signin', 'signin-label', true, '');
+    try {
+      await window.doSignIn(email, password);
+      // onAuthStateChanged will redirect to app.html
+    } catch (e) {
+      setLoading('btn-signin', 'signin-label', false, '💕 Enter Our World');
+      showError('signin', friendlyError(e.code));
+    }
+  }
+
+  async function signUp() {
+    if (!window._configured()) { showError('signup', 'Firebase is not configured yet. Please follow SETUP_GUIDE.md first.'); return; }
+    const name     = document.getElementById('su-name').value.trim();
+    const email    = document.getElementById('su-email').value.trim();
+    const password = document.getElementById('su-password').value;
+    const confirm  = document.getElementById('su-confirm').value;
+    if (!name)                      { showError('signup', 'Please enter your name.'); return; }
+    if (!email)                     { showError('signup', 'Please enter your email.'); return; }
+    if (password.length < 6)        { showError('signup', 'Password must be at least 6 characters.'); return; }
+    if (password !== confirm)       { showError('signup', 'Passwords do not match.'); return; }
+    clearErrors();
+    setLoading('btn-signup', 'signup-label', true, '');
+    try {
+      await window.doSignUp(email, password, name, selectedRole);
+      showSuccess('signup', 'Account created! Entering your world… 💕');
+    } catch (e) {
+      setLoading('btn-signup', 'signup-label', false, '🌸 Create Our Account');
+      showError('signup', friendlyError(e.code));
+    }
+  }
+
+  async function forgotPassword() {
+    if (!window._configured()) { showError('signin', 'Firebase is not configured yet.'); return; }
+    const email = document.getElementById('si-email').value.trim();
+    if (!email) { showError('signin', 'Enter your email above first, then click Forgot password.'); return; }
+    try {
+      await window.doForgot(email);
+      showSuccess('signin', 'Reset link sent! Check your inbox 💌');
+    } catch (e) {
+      showError('signin', friendlyError(e.code));
+    }
+  }
+
+  function friendlyError(code) {
+    const map = {
+      'auth/invalid-email':            'Invalid email address.',
+      'auth/user-not-found':           'No account found with this email.',
+      'auth/wrong-password':           'Incorrect password. Try again.',
+      'auth/email-already-in-use':     'This email is already registered. Try signing in.',
+      'auth/weak-password':            'Password is too weak. Use at least 6 characters.',
+      'auth/too-many-requests':        'Too many attempts. Please wait a moment.',
+      'auth/network-request-failed':   'Network error. Check your internet connection.',
+      'auth/invalid-credential':       'Email or password is incorrect.',
+    };
+    return map[code] || 'Something went wrong. Please try again.';
+  }
+
+  // Generate floating hearts
+  const container = document.getElementById('bg-hearts');
+  ['💕','💗','💓','🌸','✨','💌','🌹'].forEach((h, i) => {
+    const el = document.createElement('div');
+    el.className = 'heart-float';
+    el.textContent = h;
+    el.style.cssText = `left:${10 + i*13}%;font-size:${0.8+Math.random()*0.7}rem;animation-duration:${11+Math.random()*9}s;animation-delay:${Math.random()*10}s;`;
+    container.appendChild(el);
+  });
+</script>
+</body>
+</html>

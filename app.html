@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little World 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #E8637A; --blush: #F4B8C3; --petal: #FDE8ED;
+    --deep: #8B2252; --cream: #FFF8F0; --gold: #C9845A;
+    --text: #3A1F2E; --muted: #9B7080;
+    --card: rgba(255,255,255,0.74); --card-border: rgba(232,99,122,0.16);
+    --shadow: rgba(139,34,82,0.12);
+    --him: #3A7BD5; --him-light: rgba(58,123,213,0.1);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'DM Sans',sans-serif; background:var(--cream);
+    color:var(--text); min-height:100vh; overflow-x:hidden;
+  }
+
+  /* ── BG ── */
+  .bg { position:fixed;inset:0;z-index:0;pointer-events:none;
+    background: radial-gradient(ellipse 80% 60% at 15% 10%, rgba(244,184,195,.45) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 85% 80%, rgba(232,99,122,.2) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 70% at 50% 50%, rgba(253,232,237,.6) 0%, transparent 70%);
+  }
+  .heart-float { position:fixed;pointer-events:none;animation:floatUp linear infinite;opacity:0; }
+  @keyframes floatUp {
+    0%   { transform:translateY(100vh) rotate(-10deg);opacity:0; }
+    8%   { opacity:.28; } 92% { opacity:.1; }
+    100% { transform:translateY(-5vh) rotate(10deg);opacity:0; }
+  }
+
+  /* ── AUTH GUARD ── */
+  #auth-loading {
+    position:fixed;inset:0;z-index:9999;background:var(--cream);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+  }
+  .auth-spinner {
+    width:40px;height:40px;border:3px solid rgba(232,99,122,.2);
+    border-top-color:var(--rose);border-radius:50%;animation:spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ── HEADER ── */
+  header {
+    position:sticky;top:0;z-index:100;
+    background:rgba(255,248,240,.9);backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(232,99,122,.12);
+    padding:.75rem 1.5rem;
+    display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+  }
+  .logo {
+    font-family:'Dancing Script',cursive;font-size:1.6rem;
+    color:var(--rose);text-shadow:0 1px 10px rgba(232,99,122,.25);flex:1;
+  }
+  .user-chip {
+    display:flex;align-items:center;gap:.5rem;
+    background:var(--card);border:1px solid var(--card-border);
+    border-radius:50px;padding:.35rem .75rem .35rem .4rem;
+    box-shadow:0 2px 10px var(--shadow);
+  }
+  .user-avatar {
+    width:28px;height:28px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:.9rem;
+  }
+  .user-name { font-size:.82rem;font-weight:600; }
+  .user-role { font-size:.68rem;color:var(--muted); }
+  .btn-signout {
+    background:none;border:1px solid rgba(232,99,122,.25);border-radius:50px;
+    padding:.35rem .85rem;font-family:'DM Sans',sans-serif;font-size:.78rem;
+    color:var(--muted);cursor:pointer;transition:all .2s;
+  }
+  .btn-signout:hover { background:rgba(232,99,122,.08);color:var(--rose); }
+
+  /* ── MEET BANNER ── */
+  .meet-banner {
+    margin:1.25rem 1.5rem .25rem;max-width:1300px;
+    background:rgba(255,255,255,.8);border:1.5px solid var(--rose);
+    border-radius:18px;padding:.9rem 1.25rem;
+    display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+    box-shadow:0 4px 20px var(--shadow);backdrop-filter:blur(10px);
+    position:relative;z-index:5;
+  }
+  .meet-icon {
+    width:42px;height:42px;background:linear-gradient(135deg,#00897B,#26A69A);
+    border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem;flex-shrink:0;box-shadow:0 4px 12px rgba(0,137,123,.3);
+    animation:pulseMeet 2s ease-in-out infinite;
+  }
+  @keyframes pulseMeet {
+    0%,100% { box-shadow:0 4px 12px rgba(0,137,123,.3); }
+    50%     { box-shadow:0 4px 24px rgba(0,137,123,.55); }
+  }
+  .meet-info { flex:1;min-width:120px; }
+  .meet-info h3 { font-weight:600;font-size:.9rem; }
+  .meet-info p  { font-size:.72rem;color:var(--muted);margin-top:1px; }
+  .meet-input {
+    flex:1;min-width:160px;background:rgba(255,255,255,.8);
+    border:1px solid rgba(232,99,122,.22);border-radius:9px;
+    padding:.48rem .7rem;font-family:'DM Sans',sans-serif;
+    font-size:.82rem;color:var(--text);outline:none;transition:border-color .2s;
+  }
+  .meet-input:focus { border-color:var(--rose); }
+  .meet-input::placeholder { color:var(--muted);opacity:.6; }
+  .btn-meet {
+    background:linear-gradient(135deg,#00897B,#26A69A);color:#fff;
+    border:none;border-radius:10px;padding:.5rem 1.1rem;
+    font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;
+    cursor:pointer;transition:all .2s;white-space:nowrap;
+    text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;
+  }
+  .btn-meet:hover { transform:translateY(-1px);box-shadow:0 5px 15px rgba(0,137,123,.35); }
+
+  /* ── MAIN ── */
+  main {
+    display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;
+    padding:1.25rem 1.5rem 1.5rem;max-width:1300px;margin:0 auto;
+    position:relative;z-index:5;
+  }
+  @media(max-width:800px) { main { grid-template-columns:1fr;padding:1rem; } .photo-wall { grid-column:1; } }
+  .photo-wall { grid-column:1/-1; }
+
+  /* ── CARD ── */
+  .card {
+    background:var(--card);border:1px solid var(--card-border);border-radius:20px;
+    backdrop-filter:blur(14px);box-shadow:0 4px 28px var(--shadow);overflow:hidden;
+    animation:cardIn .5s ease both;
+  }
+  .card:nth-child(1){animation-delay:.05s}.card:nth-child(2){animation-delay:.1s}
+  .card:nth-child(3){animation-delay:.15s}.card:nth-child(4){animation-delay:.2s}
+  @keyframes cardIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+
+  .card-header {
+    padding:1rem 1.3rem .8rem;border-bottom:1px solid rgba(232,99,122,.1);
+    display:flex;align-items:center;gap:.7rem;
+  }
+  .card-icon {
+    width:36px;height:36px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;
+  }
+  .him-icon { background:rgba(58,123,213,.12); }
+  .her-icon { background:rgba(232,99,122,.12); }
+  .gold-icon { background:rgba(201,132,90,.12); }
+  .card-title { font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700; }
+  .card-subtitle { font-size:.72rem;color:var(--muted);margin-top:1px; }
+  .card-body { padding:1.1rem 1.3rem; }
+
+  /* ── ADD ROW ── */
+  .add-row { display:flex;gap:.45rem;margin-bottom:.85rem;flex-wrap:wrap; }
+  .add-row input, .prio-sel, .time-inp {
+    background:rgba(255,255,255,.72);border:1.5px solid rgba(232,99,122,.18);
+    border-radius:10px;padding:.52rem .7rem;font-family:'DM Sans',sans-serif;
+    font-size:.85rem;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;
+  }
+  .add-row input { flex:1;min-width:110px; }
+  .add-row input:focus,.prio-sel:focus,.time-inp:focus {
+    border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,99,122,.1);
+  }
+  .add-row input::placeholder { color:rgba(155,112,128,.55); }
+  .prio-sel { width:88px;cursor:pointer; }
+  .time-inp { width:98px; }
+
+  .btn-add {
+    background:linear-gradient(135deg,var(--rose),var(--deep));color:#fff;
+    border:none;border-radius:10px;padding:.52rem .95rem;
+    font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;
+    cursor:pointer;transition:all .2s;white-space:nowrap;
+  }
+  .btn-add.him-btn { background:linear-gradient(135deg,#3A7BD5,#5B9BD5); }
+  .btn-add:hover { transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,99,122,.35); }
+  .btn-add:active { transform:scale(.97); }
+
+  /* ── PROGRESS ── */
+  .prog-wrap { margin-bottom:.9rem; }
+  .prog-label { display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:.32rem; }
+  .prog-track { height:5px;background:rgba(232,99,122,.1);border-radius:3px;overflow:hidden; }
+  .prog-fill { height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blush),var(--rose));transition:width .8s cubic-bezier(.4,0,.2,1); }
+  .him-fill  { background:linear-gradient(90deg,#9EC5F5,#3A7BD5); }
+
+  /* ── TASK LIST ── */
+  .task-list { list-style:none;max-height:290px;overflow-y:auto;padding-right:2px; }
+  .task-list::-webkit-scrollbar { width:3px; }
+  .task-list::-webkit-scrollbar-thumb { background:var(--blush);border-radius:2px; }
+
+  .task-item {
+    display:flex;align-items:center;gap:.6rem;
+    padding:.58rem .7rem;margin-bottom:.38rem;
+    background:rgba(255,255,255,.55);border:1px solid rgba(232,99,122,.09);
+    border-radius:11px;transition:all .2s;animation:taskSlide .3s ease;
+  }
+  @keyframes taskSlide { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:none} }
+  .task-item:hover { background:rgba(255,255,255,.88);box-shadow:0 2px 10px var(--shadow); }
+
+  .task-check {
+    width:20px;height:20px;border-radius:50%;border:2px solid var(--blush);
+    flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:all .2s;font-size:.72rem;
+  }
+  .task-check.done     { background:var(--rose);border-color:var(--rose);color:#fff; }
+  .task-check.him-done { background:var(--him);border-color:var(--him);color:#fff; }
+
+  .task-info { flex:1;min-width:0; }
+  .task-text { font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .2s; }
+  .task-text.done { text-decoration:line-through;color:var(--muted); }
+  .task-meta { display:flex;align-items:center;gap:.38rem;margin-top:1px; }
+  .task-time { font-size:.68rem;color:var(--muted); }
+  .prio-badge { font-size:.58rem;padding:1px 5px;border-radius:4px;font-weight:600;letter-spacing:.06em;flex-shrink:0; }
+  .prio-high { background:#FFE8E8;color:#C0392B;border:1px solid rgba(192,57,43,.2); }
+  .prio-med  { background:#FFF3E0;color:#E67E22;border:1px solid rgba(230,126,34,.2); }
+  .prio-low  { background:#E8F5E9;color:#27AE60;border:1px solid rgba(39,174,96,.2); }
+  .task-owner { font-size:.62rem;color:var(--muted); }
+
+  .task-del { background:none;border:none;cursor:pointer;color:rgba(200,100,100,.3);font-size:.82rem;padding:2px 4px;transition:color .2s;flex-shrink:0; }
+  .task-del:hover { color:var(--rose); }
+
+  .empty-state { text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem 0;font-family:'Playfair Display',serif;font-style:italic; }
+  .empty-state span { display:block;font-size:1.7rem;margin-bottom:.4rem; }
+
+  /* ── NOTES ── */
+  .note-input {
+    width:100%;resize:vertical;min-height:75px;
+    background:rgba(255,255,255,.7);border:1.5px solid rgba(232,99,122,.18);
+    border-radius:12px;padding:.7rem;font-family:'DM Sans',sans-serif;
+    font-size:.86rem;color:var(--text);outline:none;margin-bottom:.7rem;transition:border-color .2s;
+  }
+  .note-input:focus { border-color:var(--rose); }
+  .note-item {
+    padding:.7rem;background:rgba(253,232,237,.45);
+    border:1px solid rgba(232,99,122,.1);border-radius:12px;
+    margin-bottom:.45rem;animation:taskSlide .3s ease;position:relative;
+  }
+  .note-item.him-note { background:rgba(235,245,255,.55);border-color:rgba(58,123,213,.1); }
+  .note-header { display:flex;align-items:center;gap:.45rem;margin-bottom:.3rem; }
+  .note-av { width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0; }
+  .her-av { background:rgba(232,99,122,.18); }
+  .him-av { background:rgba(58,123,213,.18); }
+  .note-who { font-size:.74rem;font-weight:600; }
+  .note-time { font-size:.66rem;color:var(--muted);margin-left:auto; }
+  .note-text { font-size:.84rem;line-height:1.5; }
+  .note-del { position:absolute;top:.5rem;right:.5rem;background:none;border:none;cursor:pointer;color:rgba(200,100,100,.3);font-size:.72rem;transition:color .2s; }
+  .note-del:hover { color:var(--rose); }
+
+  /* ── STATS ── */
+  .love-stats { display:flex;gap:.7rem;flex-wrap:wrap; }
+  .love-stat { flex:1;min-width:75px;background:rgba(253,232,237,.5);border:1px solid rgba(232,99,122,.1);border-radius:14px;padding:.7rem;text-align:center; }
+  .love-stat .val { font-family:'Dancing Script',cursive;font-size:2rem;color:var(--rose);line-height:1; }
+  .love-stat .lbl { font-size:.66rem;color:var(--muted);margin-top:2px;letter-spacing:.07em; }
+
+  .daily-quote { font-family:'Dancing Script',cursive;font-size:1.05rem;color:var(--rose);text-align:center; }
+
+  /* ── PHOTO WALL ── */
+  .upload-zone {
+    border:2px dashed rgba(232,99,122,.3);border-radius:14px;padding:1.25rem;
+    text-align:center;cursor:pointer;transition:all .2s;margin-bottom:.9rem;
+    background:rgba(253,232,237,.28);position:relative;
+  }
+  .upload-zone:hover { border-color:var(--rose);background:rgba(253,232,237,.55); }
+  .upload-zone input[type=file] { position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%; }
+  .upload-zone p { font-size:.8rem;color:var(--muted);margin-top:.25rem; }
+
+  .photo-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.65rem; }
+  .photo-item { position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;
+    box-shadow:0 3px 12px var(--shadow);animation:photoIn .4s ease;cursor:pointer;
+    border:2px solid rgba(255,255,255,.8); }
+  @keyframes photoIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:none} }
+  .photo-item img { width:100%;height:100%;object-fit:cover;display:block; }
+  .photo-overlay { position:absolute;inset:0;background:rgba(139,34,82,.52);
+    display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s; }
+  .photo-item:hover .photo-overlay { opacity:1; }
+  .photo-del-btn { background:rgba(255,255,255,.2);border:none;border-radius:50%;
+    width:28px;height:28px;cursor:pointer;color:#fff;font-size:.78rem;
+    display:flex;align-items:center;justify-content:center;transition:background .2s; }
+  .photo-del-btn:hover { background:rgba(255,255,255,.38); }
+  .photo-caption { position:absolute;bottom:0;left:0;right:0;padding:.3rem .45rem;
+    background:linear-gradient(transparent,rgba(0,0,0,.52));color:#fff;font-size:.62rem;
+    font-weight:500;text-align:center; }
+
+  /* ── LIGHTBOX ── */
+  .lightbox { position:fixed;inset:0;z-index:500;background:rgba(58,31,46,.88);
+    display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);
+    cursor:zoom-out;padding:1rem; }
+  .lightbox img { max-width:90vw;max-height:90vh;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.5); }
+
+  /* ── TOAST ── */
+  .toast-container { position:fixed;bottom:1.25rem;right:1.25rem;z-index:999;display:flex;flex-direction:column;gap:.45rem; }
+  .toast {
+    background:rgba(255,255,255,.92);border:1px solid var(--card-border);
+    border-left:4px solid var(--rose);border-radius:12px;padding:.65rem .9rem;
+    box-shadow:0 4px 20px var(--shadow);backdrop-filter:blur(14px);
+    max-width:270px;animation:toastIn .3s ease,toastOut .3s ease 3.7s forwards;font-size:.8rem;
+  }
+  .toast.him-toast { border-left-color:var(--him); }
+  .toast strong { display:block;margin-bottom:1px;color:var(--text);font-size:.82rem; }
+  .toast span { color:var(--muted); }
+  @keyframes toastIn  { from{opacity:0;transform:translateX(18px)} to{opacity:1;transform:none} }
+  @keyframes toastOut { from{opacity:1} to{opacity:0;transform:translateX(18px)} }
+
+  /* ── ONLINE DOT ── */
+  .online-dot { width:8px;height:8px;background:#27AE60;border-radius:50%;
+    box-shadow:0 0 0 2px rgba(39,174,96,.25);animation:blink 2s ease-in-out infinite;display:inline-block; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-thumb { background:rgba(232,99,122,.28);border-radius:2px; }
+  select option { background:#fff;color:var(--text); }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div id="bg-hearts"></div>
+
+<!-- AUTH LOADING GUARD -->
+<div id="auth-loading">
+  <div style="font-size:2rem;animation:hb 1.4s ease-in-out infinite">💕</div>
+  <div class="auth-spinner"></div>
+  <div style="font-family:'Dancing Script',cursive;font-size:1.4rem;color:var(--rose);">Entering your world…</div>
+</div>
+@keyframes hb { 0%,100%{transform:scale(1)} 14%{transform:scale(1.2)} 28%{transform:scale(1)} 42%{transform:scale(1.1)} }
+
+<!-- APP (hidden until auth confirmed) -->
+<div id="app-root" style="display:none;">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">💕 Our Little World</div>
+    <div class="user-chip" id="user-chip">
+      <div class="user-avatar" id="hdr-avatar">💗</div>
+      <div>
+        <div class="user-name" id="hdr-name">Loading…</div>
+        <div class="user-role" id="hdr-role">—</div>
+      </div>
+      <span class="online-dot" title="Online"></span>
+    </div>
+    <button class="btn-signout" onclick="doSignOut()">Sign Out</button>
+  </header>
+
+  <!-- MEET BANNER -->
+  <div style="padding:0 1.5rem;max-width:1300px;margin:1.25rem auto .25rem;position:relative;z-index:5;">
+  <div class="meet-banner">
+    <div class="meet-icon">📹</div>
+    <div class="meet-info"><h3>Video Date 💌</h3><p>Paste your Google Meet link and join together</p></div>
+    <input class="meet-input" type="text" id="meet-link" placeholder="https://meet.google.com/xxx-xxxx-xxx" oninput="saveMeetLink()">
+    <a class="btn-meet" href="#" onclick="joinMeet(event)">📹 Join Together</a>
+  </div>
+  </div>
+
+  <main>
+
+    <!-- HIS TASKS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon him-icon">💙</div>
+        <div>
+          <div class="card-title">His Tomorrow</div>
+          <div class="card-subtitle" id="him-count">Loading…</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="add-row" id="him-add-row">
+          <input type="text" id="him-inp" placeholder="Add his plan…" onkeypress="if(event.key==='Enter') addTask('him')">
+          <input type="time" class="time-inp" id="him-time" value="09:00">
+          <select class="prio-sel" id="him-prio">
+            <option value="high">🔴 HIGH</option>
+            <option value="med" selected>🟡 MED</option>
+            <option value="low">🟢 LOW</option>
+          </select>
+          <button class="btn-add him-btn" onclick="addTask('him')">+ Add</button>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>Progress</span><span id="him-pct">0%</span></div>
+          <div class="prog-track"><div class="prog-fill him-fill" id="him-prog" style="width:0%"></div></div>
+        </div>
+        <ul class="task-list" id="him-list"><li class="empty-state"><span>💙</span>Loading…</li></ul>
+      </div>
+    </div>
+
+    <!-- HER TASKS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon her-icon">💗</div>
+        <div>
+          <div class="card-title">Her Tomorrow</div>
+          <div class="card-subtitle" id="her-count">Loading…</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="add-row" id="her-add-row">
+          <input type="text" id="her-inp" placeholder="Add her plan…" onkeypress="if(event.key==='Enter') addTask('her')">
+          <input type="time" class="time-inp" id="her-time" value="09:00">
+          <select class="prio-sel" id="her-prio">
+            <option value="high">🔴 HIGH</option>
+            <option value="med" selected>🟡 MED</option>
+            <option value="low">🟢 LOW</option>
+          </select>
+          <button class="btn-add" onclick="addTask('her')">+ Add</button>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>Progress</span><span id="her-pct">0%</span></div>
+          <div class="prog-track"><div class="prog-fill" id="her-prog" style="width:0%"></div></div>
+        </div>
+        <ul class="task-list" id="her-list"><li class="empty-state"><span>💗</span>Loading…</li></ul>
+      </div>
+    </div>
+
+    <!-- LOVE NOTES -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon gold-icon">💌</div>
+        <div>
+          <div class="card-title">Love Notes & Updates</div>
+          <div class="card-subtitle">Tell each other what's on your mind</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <textarea class="note-input" id="note-inp" placeholder="Write a note, sweet message, or update… 💌"></textarea>
+        <button class="btn-add" onclick="addNote()" style="width:100%;margin-bottom:.9rem;display:flex;align-items:center;justify-content:center;gap:.35rem;">💌 Post Note</button>
+        <div id="notes-list" style="max-height:255px;overflow-y:auto;padding-right:2px;">
+          <div class="empty-state"><span>💌</span>Notes will appear here…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon her-icon">💞</div>
+        <div>
+          <div class="card-title">Our Story in Numbers</div>
+          <div class="card-subtitle">Every day counts 💕</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="love-stats" style="margin-bottom:.9rem;">
+          <div class="love-stat"><div class="val" id="stat-days">—</div><div class="lbl">DAYS TOGETHER</div></div>
+          <div class="love-stat"><div class="val" id="stat-done">0</div><div class="lbl">TASKS DONE</div></div>
+          <div class="love-stat"><div class="val" id="stat-notes">0</div><div class="lbl">LOVE NOTES</div></div>
+        </div>
+        <div style="margin-bottom:.9rem;">
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:.38rem;font-weight:600;letter-spacing:.08em;">ANNIVERSARY DATE</div>
+          <div style="display:flex;gap:.5rem;align-items:center;">
+            <input type="date" id="ann-input" class="time-inp" style="flex:1;width:auto;" onchange="saveAnniversary()">
+            <span style="font-size:.78rem;color:var(--rose);" id="ann-msg">Set your date 💕</span>
+          </div>
+        </div>
+        <div style="background:rgba(253,232,237,.5);border-radius:12px;padding:.8rem;border:1px solid rgba(232,99,122,.1);">
+          <div class="daily-quote" id="daily-quote">"You are my today and all of my tomorrows." 💕</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHOTO WALL -->
+    <div class="card photo-wall">
+      <div class="card-header">
+        <div class="card-icon her-icon">📸</div>
+        <div>
+          <div class="card-title">Our Photo Wall</div>
+          <div class="card-subtitle" id="photo-count">0 memories</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="photo-input" accept="image/*" multiple onchange="handlePhotos(event)">
+          <div style="font-size:1.8rem;">📷</div>
+          <div style="font-weight:600;color:var(--rose);margin-top:.35rem;">Drop your memories here</div>
+          <p>Click to upload — they'll appear on your shared wall 💕</p>
+        </div>
+        <div class="photo-grid" id="photo-grid">
+          <div style="grid-column:1/-1;text-align:center;color:var(--muted);font-style:italic;font-family:'Playfair Display',serif;padding:1rem;font-size:.88rem;">
+            <span style="display:block;font-size:1.7rem;margin-bottom:.4rem;">📷</span>Your memories will bloom here…
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div><!-- /app-root -->
+
+<div class="toast-container" id="toasts"></div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc,
+           collection, query, orderBy, onSnapshot, updateDoc, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+  // ── PASTE YOUR FIREBASE CONFIG HERE (same as index.html) ────────────────
+  const firebaseConfig = {
+    apiKey:            "YOUR_API_KEY",
+    authDomain:        "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId:         "YOUR_PROJECT_ID",
+    storageBucket:     "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId:             "YOUR_APP_ID"
+  };
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const app     = initializeApp(firebaseConfig);
+  const auth    = getAuth(app);
+  const db      = getFirestore(app);
+  const storage = getStorage(app);
+
+  const COUPLE_ID = "couple_main"; // shared doc ID for the couple
+
+  let currentUser = null;
+  let userProfile = null;
+  let unsubListeners = [];
+
+  // ── AUTH GUARD ──────────────────────────────────────────────────────────
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      window.location.href = 'index.html';
+      return;
+    }
+    currentUser = user;
+
+    // Load user profile from Firestore
+    const snap = await getDoc(doc(db, "users", user.uid));
+    userProfile = snap.exists() ? snap.data() : { name: user.displayName || "You", role: "her" };
+
+    // Show app
+    document.getElementById('auth-loading').style.display = 'none';
+    document.getElementById('app-root').style.display = 'block';
+
+    // Update header
+    const isHim = userProfile.role === 'him';
+    document.getElementById('hdr-avatar').textContent = isHim ? '💙' : '💗';
+    document.getElementById('hdr-name').textContent   = userProfile.name || user.displayName || 'You';
+    document.getElementById('hdr-role').textContent   = isHim ? 'Him 💙' : 'Her 💗';
+
+    // Load saved meet link
+    const mlSnap = await getDoc(doc(db, "couple", COUPLE_ID));
+    if (mlSnap.exists() && mlSnap.data().meetLink) {
+      document.getElementById('meet-link').value = mlSnap.data().meetLink;
+    }
+    if (mlSnap.exists() && mlSnap.data().anniversary) {
+      document.getElementById('ann-input').value = mlSnap.data().anniversary;
+      updateAnniversary(mlSnap.data().anniversary);
+    }
+
+    // Subscribe to real-time data
+    subscribeAll();
+  });
+
+  // ── REAL-TIME LISTENERS ─────────────────────────────────────────────────
+  function subscribeAll() {
+    // Him tasks
+    const qHim = query(collection(db, "couple", COUPLE_ID, "him_tasks"), orderBy("time"));
+    unsubListeners.push(onSnapshot(qHim, snap => {
+      const tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.renderTasks('him', tasks);
+    }));
+
+    // Her tasks
+    const qHer = query(collection(db, "couple", COUPLE_ID, "her_tasks"), orderBy("time"));
+    unsubListeners.push(onSnapshot(qHer, snap => {
+      const tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.renderTasks('her', tasks);
+    }));
+
+    // Notes
+    const qNotes = query(collection(db, "couple", COUPLE_ID, "notes"), orderBy("createdAt", "desc"));
+    unsubListeners.push(onSnapshot(qNotes, snap => {
+      const notes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.renderNotes(notes);
+    }));
+
+    // Photos
+    const qPhotos = query(collection(db, "couple", COUPLE_ID, "photos"), orderBy("createdAt", "desc"));
+    unsubListeners.push(onSnapshot(qPhotos, snap => {
+      const photos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.renderPhotos(photos);
+    }));
+  }
+
+  // ── SIGN OUT ────────────────────────────────────────────────────────────
+  window.doSignOut = async () => {
+    unsubListeners.forEach(u => u());
+    await signOut(auth);
+    window.location.href = 'index.html';
+  };
+
+  // ── TASKS ────────────────────────────────────────────────────────────────
+  window.addTask = async (who) => {
+    const text = document.getElementById(`${who}-inp`).value.trim();
+    const time = document.getElementById(`${who}-time`).value;
+    const prio = document.getElementById(`${who}-prio`).value;
+    if (!text) return;
+    await addDoc(collection(db, "couple", COUPLE_ID, `${who}_tasks`), {
+      text, time, prio, done: false,
+      addedBy: userProfile.name,
+      addedByRole: userProfile.role,
+      createdAt: serverTimestamp()
+    });
+    document.getElementById(`${who}-inp`).value = '';
+    toast(`📌 Added to ${who === 'him' ? 'His' : 'Her'} list`, who, text.slice(0, 38));
+  };
+
+  window.toggleTask = async (who, id, currentDone) => {
+    await updateDoc(doc(db, "couple", COUPLE_ID, `${who}_tasks`, id), { done: !currentDone });
+    if (!currentDone) toast(`✅ Task completed! 💕`, who);
+  };
+
+  window.deleteTask = async (who, id) => {
+    await deleteDoc(doc(db, "couple", COUPLE_ID, `${who}_tasks`, id));
+  };
+
+  // ── NOTES ────────────────────────────────────────────────────────────────
+  window.addNote = async () => {
+    const text = document.getElementById('note-inp').value.trim();
+    if (!text) return;
+    await addDoc(collection(db, "couple", COUPLE_ID, "notes"), {
+      text, who: userProfile.role, name: userProfile.name,
+      createdAt: serverTimestamp()
+    });
+    document.getElementById('note-inp').value = '';
+    toast('💌 Note posted!', userProfile.role);
+  };
+
+  window.deleteNote = async (id) => {
+    await deleteDoc(doc(db, "couple", COUPLE_ID, "notes", id));
+  };
+
+  // ── PHOTOS (Firebase Storage) ────────────────────────────────────────────
+  window.handlePhotos = async (e) => {
+    const files = Array.from(e.target.files);
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue;
+      toast('📸 Uploading photo…', userProfile.role);
+      const storageRef = ref(storage, `couple/${COUPLE_ID}/photos/${Date.now()}_${file.name}`);
+      const snap = await uploadBytes(storageRef, file);
+      const url  = await getDownloadURL(snap.ref);
+      await addDoc(collection(db, "couple", COUPLE_ID, "photos"), {
+        url, name: file.name,
+        storagePath: snap.ref.fullPath,
+        uploadedBy: userProfile.name,
+        uploadedByRole: userProfile.role,
+        createdAt: serverTimestamp()
+      });
+      toast('💕 Photo added to the wall!', userProfile.role);
+    }
+    e.target.value = '';
+  };
+
+  window.deletePhoto = async (id, storagePath) => {
+    await deleteDoc(doc(db, "couple", COUPLE_ID, "photos", id));
+    if (storagePath) {
+      try { await deleteObject(ref(storage, storagePath)); } catch(_) {}
+    }
+  };
+
+  // ── MEET LINK ────────────────────────────────────────────────────────────
+  window.saveMeetLink = async () => {
+    const link = document.getElementById('meet-link').value.trim();
+    await setDoc(doc(db, "couple", COUPLE_ID), { meetLink: link }, { merge: true });
+  };
+
+  window.joinMeet = (e) => {
+    e.preventDefault();
+    const link = document.getElementById('meet-link').value.trim();
+    if (!link) { toast('💌 Paste a Meet link first!', userProfile.role); return; }
+    window.open(link, '_blank');
+  };
+
+  // ── ANNIVERSARY ───────────────────────────────────────────────────────────
+  window.saveAnniversary = async () => {
+    const val = document.getElementById('ann-input').value;
+    await setDoc(doc(db, "couple", COUPLE_ID), { anniversary: val }, { merge: true });
+    updateAnniversary(val);
+  };
+
+  window.updateAnniversary = (val) => {
+    if (!val) return;
+    const diff = Math.floor((Date.now() - new Date(val).getTime()) / 86400000);
+    document.getElementById('stat-days').textContent = diff >= 0 ? diff : '💕';
+    document.getElementById('ann-msg').textContent   = diff >= 0 ? `${diff} days together 💕` : 'Future date 💕';
+  };
+
+  // expose toast globally
+  window._userProfile = () => userProfile;
+</script>
+
+<script>
+  // ── UI RENDERERS (plain JS, called by module) ──────────────────────────
+  const quotes = [
+    '"You are my today and all of my tomorrows." 💕',
+    '"I love you not only for what you are, but for what I am with you." 🌸',
+    '"In all the world, there is no heart for me like yours." 💌',
+    '"I carry your heart with me, I carry it in my heart." 🌹',
+    '"Every love story is beautiful, but ours is my favorite." ✨',
+    '"You\'re the best thing that\'s ever been mine." 💝',
+    '"Together is a wonderful place to be." 🌷',
+  ];
+  document.getElementById('daily-quote').textContent = quotes[new Date().getDate() % quotes.length];
+
+  function toast(msg, who = 'her', sub = '') {
+    const box = document.getElementById('toasts');
+    const t   = document.createElement('div');
+    t.className = 'toast' + (who === 'him' ? ' him-toast' : '');
+    t.innerHTML = `<strong>${msg}</strong>${sub ? `<span>${sub}</span>` : ''}`;
+    box.appendChild(t);
+    setTimeout(() => t.remove(), 4200);
+  }
+  window.toast = toast;
+
+  window.renderTasks = (who, tasks) => {
+    const ul   = document.getElementById(`${who}-list`);
+    const done = tasks.filter(t => t.done).length;
+    const pct  = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+    document.getElementById(`${who}-pct`).textContent   = pct + '%';
+    document.getElementById(`${who}-prog`).style.width  = pct + '%';
+    document.getElementById(`${who}-count`).textContent = `${done} of ${tasks.length} done`;
+    document.getElementById('stat-done').textContent    =
+      (window._allDone || 0) + done; // approximate; recalc below
+    if (!tasks.length) {
+      ul.innerHTML = `<li class="empty-state"><span>${who==='him'?'💙':'💗'}</span>${who==='him'?'His':'Her'} plans will appear here…</li>`;
+      return;
+    }
+    ul.innerHTML = tasks.map(t => `
+      <li class="task-item">
+        <div class="task-check ${t.done ? (who==='him' ? 'him-done' : 'done') : ''}"
+             onclick="toggleTask('${who}','${t.id}',${t.done})">${t.done ? '✓' : ''}</div>
+        <div class="task-info">
+          <div class="task-text ${t.done ? 'done' : ''}">${t.text}</div>
+          <div class="task-meta">
+            <span class="task-time">⏰ ${t.time}</span>
+            <span class="prio-badge prio-${t.prio}">${t.prio.toUpperCase()}</span>
+            <span class="task-owner">by ${t.addedBy||'?'}</span>
+          </div>
+        </div>
+        <button class="task-del" onclick="deleteTask('${who}','${t.id}')">✕</button>
+      </li>`).join('');
+  };
+
+  window.renderNotes = (notes) => {
+    const el = document.getElementById('notes-list');
+    document.getElementById('stat-notes').textContent = notes.length;
+    if (!notes.length) {
+      el.innerHTML = '<div class="empty-state"><span>💌</span>Notes from each other will appear here…</div>';
+      return;
+    }
+    el.innerHTML = notes.map(n => {
+      const time = n.createdAt?.toDate ? n.createdAt.toDate().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) : '';
+      return `<div class="note-item ${n.who==='him'?'him-note':''}">
+        <div class="note-header">
+          <div class="note-av ${n.who==='him'?'him-av':'her-av'}">${n.who==='him'?'💙':'💗'}</div>
+          <span class="note-who">${n.name||n.who}</span>
+          <span class="note-time">${time}</span>
+        </div>
+        <div class="note-text">${n.text}</div>
+        <button class="note-del" onclick="deleteNote('${n.id}')">✕</button>
+      </div>`;
+    }).join('');
+  };
+
+  window.renderPhotos = (photos) => {
+    const grid = document.getElementById('photo-grid');
+    document.getElementById('photo-count').textContent = `${photos.length} memor${photos.length===1?'y':'ies'}`;
+    if (!photos.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-style:italic;font-family:'Playfair Display',serif;padding:1rem;font-size:.88rem;"><span style="display:block;font-size:1.7rem;margin-bottom:.4rem;">📷</span>Your memories will bloom here…</div>`;
+      return;
+    }
+    grid.innerHTML = photos.map(p => `
+      <div class="photo-item">
+        <img src="${p.url}" alt="${p.name}" onclick="openLightbox('${p.url.replace(/'/g,"\\'")}')">
+        <div class="photo-overlay">
+          <button class="photo-del-btn" onclick="event.stopPropagation();deletePhoto('${p.id}','${p.storagePath||''}')">✕</button>
+        </div>
+        <div class="photo-caption">${p.uploadedByRole==='him'?'💙':'💗'} ${p.uploadedBy||''}</div>
+      </div>`).join('');
+  };
+
+  window.openLightbox = (src) => {
+    const lb = document.createElement('div');
+    lb.className = 'lightbox';
+    lb.innerHTML = `<img src="${src}">`;
+    lb.onclick = () => lb.remove();
+    document.body.appendChild(lb);
+  };
+
+  // Drag & drop on photo zone
+  const dz = document.getElementById('upload-zone');
+  dz.addEventListener('dragover',  e => { e.preventDefault(); dz.style.borderColor='var(--rose)'; });
+  dz.addEventListener('dragleave', () => { dz.style.borderColor=''; });
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.style.borderColor='';
+    const files = Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/'));
+    if (files.length) window.handlePhotos({ target: { files, value:'' } });
+  });
+
+  // Floating hearts BG
+  const hc = document.getElementById('bg-hearts');
+  ['💕','💗','💓','🌸','✨','💌','🌹'].forEach((h,i)=>{
+    const el = document.createElement('div');
+    el.className='heart-float'; el.textContent=h;
+    el.style.cssText=`left:${8+i*13}%;font-size:${.75+Math.random()*.65}rem;animation-duration:${12+Math.random()*9}s;animation-delay:${Math.random()*12}s;`;
+    hc.appendChild(el);
+  });
+</script>
+</body>
+</html>
